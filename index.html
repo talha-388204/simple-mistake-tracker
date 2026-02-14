@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0b0f">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Mistake Tracker – Daily Reflection</title>
+    
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0a0b0f;
+            --card-bg: #111318;
+            --primary: #22d3ee;
+            --primary-hover: #0891b2;
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.06);
+            --danger: #ef4444;
+            --success: #10b981;
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --primary: #0891b2;
+            --text: #0f172a;
+            --text-dim: #64748b;
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: background-color 0.3s ease;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-group h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            background: linear-gradient(135deg, #fff 0%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0.5;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        /* Main Content Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 850px) {
+            .main-layout {
+                grid-auto-flow: dense;
+                grid-template-columns: 1fr;
+            }
+            .order-1 { order: 1; }
+            .order-2 { order: 2; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Form Styling */
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text);
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] textarea {
+            background: #f1f5f9;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: scale(0.99);
+        }
+
+        /* Calendar Styling */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .month-display {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .weekday {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            padding-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            position: relative;
+            transition: var(--transition);
+            border: 1px solid transparent;
+        }
+
+        .day:hover:not(.empty) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border);
+        }
+
+        .day.today {
+            color: var(--primary);
+            font-weight: 700;
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .day.selected {
+            background: var(--primary) !important;
+            color: #000 !important;
+        }
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 6px;
+        }
+
+        .day.selected .dot {
+            background: #000;
+        }
+
+        /* Mistake List */
+        .search-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .mistake-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .mistake-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .mistake-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .entry-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 1.25rem;
+            border-radius: 14px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+            cursor: pointer; /* Added for clickability */
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: rgba(34, 211, 238, 0.1);
+            color: var(--primary);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            display: inline-block;
+        }
+
+        .entry-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+            white-space: nowrap; /* Truncate title */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .entry-note {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: -webkit-box; /* Truncate note */
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .entry-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff4b4b;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 75, 75, 0.1);
+        }
+
+        /* Modals & Toasts */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Specific modal adjustments */
+        #detail-modal .modal {
+            max-width: 600px;
+            text-align: left;
+        }
+        #detail-modal .modal h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--primary);
+        }
+        #detail-modal .modal p {
+            margin-bottom: 0.5rem;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        #detail-modal .modal p.detail-meta {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+        }
+        #detail-modal .modal p#detail-modal-note {
+            background: rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            white-space: pre-wrap; /* Preserve line breaks */
+            max-height: 250px; /* Limit height */
+            overflow-y: auto; /* Scroll if content is too long */
+        }
+        [data-theme="light"] #detail-modal .modal p#detail-modal-note {
+            background: #f1f5f9;
+        }
+        #detail-modal .modal-btns {
+            margin-top: 1.5rem;
+            grid-template-columns: 1fr; /* Single column for close */
+        }
+        #detail-modal .modal-btns .btn-ghost {
+            width: 100%;
+        }
+
+
+        .modal h3 { margin-bottom: 1rem; }
+        .modal p { color: var(--text-dim); margin-bottom: 2rem; }
+        
+        .modal-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            padding: 3rem 1rem;
+            text-align: center;
+            color: var(--text-dim);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.2;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="theme-color" content="#0a0b0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="simple-mistake-tracker">
+  <link rel="apple-touch-icon" href="/icon-192.svg">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo-group">
+                <h1>Mistake Tracker</h1>
+                <p style="font-size: 0.85rem; color: var(--text-dim);">Reflect & Grow Every Day</p>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="exportData()" title="Export JSON">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                </button>
+                <button class="icon-btn" onclick="toggleTheme()" id="theme-toggle">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M17.66 6.34l1.42-1.42"/></svg>
+                </button>
+                <button class="icon-btn" onclick="openClearDataModal()" title="Settings" style="color: var(--danger)">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Mistakes</div>
+                <div class="stat-value" id="stat-total">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">This Month</div>
+                <div class="stat-value" id="stat-month">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Streak</div>
+                <div class="stat-value" id="stat-streak">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Top Category</div>
+                <div class="stat-value" id="stat-category" style="font-size: 1.2rem; margin-top: 1rem;">N/A</div>
+            </div>
+        </section>
+
+        <div class="main-layout">
+            <!-- Left: Add and Calendar -->
+            <div class="order-1">
+                <div class="card">
+                    <h2 class="card-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Log New Mistake
+                    </h2>
+                    <form id="mistake-form">
+                        <div class="input-group">
+                            <label>Title</label>
+                            <input type="text" id="m-title" placeholder="What happened?" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Category</label>
+                            <select id="m-category">
+                                <option value="Study">Study</option>
+                                <option value="Work">Work</option>
+                                <option value="Health">Health</option>
+                                <option value="Social">Social</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="m-date" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Reflections (Optional)</label>
+                            <textarea id="m-note" rows="3" placeholder="Lessons learned..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Entry</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="calendar-header">
+                        <button class="icon-btn" onclick="changeMonth(-1)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                        </button>
+                        <div class="month-display" id="calendar-month">Month Year</div>
+                        <button class="icon-btn" onclick="changeMonth(1)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Gen by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: List Panel -->
+            <div class="order-2">
+                <div class="card" style="min-height: 600px;">
+                    <h2 class="card-title" id="list-date-title">Entries: Today</h2>
+                    <div class="search-area">
+                        <input type="text" id="search-input" placeholder="Search mistakes..." style="flex: 2;">
+                        <select id="filter-category" style="flex: 1;">
+                            <option value="All">All Categories</option>
+                            <option value="Study">Study</option>
+                            <option value="Work">Work</option>
+                            <option value="Health">Health</option>
+                            <option value="Social">Social</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div id="mistake-list" class="mistake-list">
+                        <!-- Gen by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="clear-modal">
+        <div class="modal">
+            <h3>Clear All Data?</h3>
+            <p>This action cannot be undone. All your history and statistics will be permanently deleted.</p>
+            <div class="modal-btns">
+                <button class="btn-ghost" onclick="closeModal('clear-modal')">Cancel</button>
+                <button class="btn-danger" onclick="confirmClear()">Delete All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Modal for Entry Details -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="modal">
+            <h3 id="detail-modal-title"></h3>
+            <p class="detail-meta" id="detail-modal-category"></p>
+            <p class="detail-meta" id="detail-modal-date-time"></p>
+            <p id="detail-modal-note"></p>
+            <div class="modal-btns">
+                <button class="btn-ghost" onclick="closeModal('detail-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Success! Saved.</div>
+
+    <script>
+        // --- State Management ---
+        let appData = {
+            entries: [],
+            settings: { theme: 'dark' }
+        };
+
+        let currentViewDate = new Date(); // Date shown in calendar
+        let selectedDateStr = formatDate(new Date()); // Date being filtered in list
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        // --- Initialization ---
+        function init() {
+            loadStorage();
+            setInitialForm();
+            renderStats();
+            renderCalendar();
+            renderMistakes();
+            applyTheme();
+        }
+
+        function loadStorage() {
+            const stored = localStorage.getItem('mistakeTrackerData');
+            if (stored) {
+                try {
+                    appData = JSON.parse(stored);
+                    if(!appData.entries) appData.entries = [];
+                    // Ensure settings exist if not loaded
+                    if(!appData.settings) appData.settings = { theme: 'dark' };
+                } catch (e) {
+                    console.error("Corrupted storage", e);
+                    appData = { entries: [], settings: { theme: 'dark' } };
+                }
+            }
+        }
+
+        function saveStorage() {
+            localStorage.setItem('mistakeTrackerData', JSON.stringify(appData));
+            renderStats();
+            renderCalendar(); // Rerender calendar to update dots if new entry added
+        }
+
+        // --- Utils ---
+        function formatDate(date) {
+            const d = new Date(date);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function setInitialForm() {
+            document.getElementById('m-date').value = formatDate(new Date());
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        // --- Theme ---
+        function toggleTheme() {
+            appData.settings.theme = appData.settings.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveStorage();
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', appData.settings.theme);
+            const icon = document.querySelector('#theme-toggle svg');
+            if(appData.settings.theme === 'light') {
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+            } else {
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M17.66 6.34l1.42-1.42"/>';
+            }
+        }
+
+        // --- Calendar Logic ---
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthDisplay = document.getElementById('calendar-month');
+            grid.innerHTML = '';
+
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            monthDisplay.innerText = `${months[currentMonth]} ${currentYear}`;
+
+            // Weekdays headers
+            ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(day => {
+                const dayEl = document.createElement('div');
+                dayEl.classList.add('weekday');
+                dayEl.innerText = day;
+                grid.appendChild(dayEl);
+            });
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+            // Padding
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day empty';
+                grid.appendChild(empty);
+            }
+
+            const todayStr = formatDate(new Date());
+
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayEl = document.createElement('div');
+                dayEl.className = 'day';
+                const dateStr = formatDate(new Date(currentYear, currentMonth, i));
+                
+                dayEl.innerText = i;
+                if (dateStr === todayStr) dayEl.classList.add('today');
+                if (dateStr === selectedDateStr) dayEl.classList.add('selected');
+                
+                // Indicators
+                const hasMistake = appData.entries.some(e => e.date === dateStr);
+                if (hasMistake) {
+                    const dot = document.createElement('div');
+                    dot.className = 'dot';
+                    dayEl.appendChild(dot);
+                }
+
+                dayEl.onclick = () => {
+                    selectedDateStr = dateStr;
+                    document.getElementById('list-date-title').innerText = `Entries: ${i} ${months[currentMonth]}`;
+                    renderCalendar();
+                    renderMistakes();
+                };
+
+                grid.appendChild(dayEl);
+            }
+        }
+
+        function changeMonth(delta) {
+            currentMonth += delta;
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            renderCalendar();
+        }
+
+        // --- Mistake Entries ---
+        document.getElementById('mistake-form').onsubmit = (e) => {
+            e.preventDefault();
+            const entry = {
+                id: Date.now(),
+                title: document.getElementById('m-title').value,
+                category: document.getElementById('m-category').value,
+                date: document.getElementById('m-date').value,
+                note: document.getElementById('m-note').value,
+                timestamp: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+
+            appData.entries.push(entry);
+            saveStorage();
+            showToast("Mistake recorded successfully");
+            
+            // UI Reset
+            document.getElementById('mistake-form').reset();
+            setInitialForm();
+            renderMistakes();
+        };
+
+        function renderMistakes() {
+            const list = document.getElementById('mistake-list');
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const catFilter = document.getElementById('filter-category').value;
+            
+            list.innerHTML = '';
+
+            let filtered = appData.entries.filter(e => {
+                const matchesDate = e.date === selectedDateStr;
+                const matchesQuery = e.title.toLowerCase().includes(query) || e.note.toLowerCase().includes(query);
+                const matchesCat = catFilter === 'All' || e.category === catFilter;
+                return matchesDate && matchesQuery && matchesCat;
+            });
+
+            // Sort by latest
+            filtered.sort((a,b) => b.id - a.id);
+
+            if (filtered.length === 0) {
+                list.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    <p>Clean slate for this day.</p>
+                </div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'entry-card';
+                card.setAttribute('data-id', item.id);
+                card.onclick = () => openEntryDetail(item.id); // Added click handler for full view
+                card.innerHTML = `
+                    <div class="tag">${item.category}</div>
+                    <div class="entry-title">${item.title}</div>
+                    ${item.note ? `<div class="entry-note">${item.note}</div>` : ''}
+                    <div class="entry-footer">
+                        <span>${item.timestamp}</span>
+                        <button class="delete-btn" onclick="event.stopPropagation(); deleteEntry(${item.id})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0 1 16.138 21H7.862a2 2 0 0 1-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v3M4 7h16"/></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function deleteEntry(id) {
+            appData.entries = appData.entries.filter(e => e.id !== id);
+            saveStorage();
+            renderMistakes();
+            showToast("Entry deleted");
+            closeModal('detail-modal'); // Close detail modal if the entry being viewed is deleted
+        }
+
+        // --- Stats Dashboard ---
+        function renderStats() {
+            const total = appData.entries.length;
+            const now = new Date();
+            const monthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const thisMonthCount = appData.entries.filter(e => e.date.startsWith(monthStr)).length;
+
+            // Categories
+            const cats = {};
+            appData.entries.forEach(e => cats[e.category] = (cats[e.category] || 0) + 1);
+            const topCat = Object.keys(cats).length > 0 ? Object.keys(cats).reduce((a, b) => cats[a] > cats[b] ? a : b, "") : "N/A";
+
+            // Streak (Naive approach: count unique consecutive days backwards)
+            let streak = 0;
+            const uniqueDays = [...new Set(appData.entries.map(e => e.date))].sort().reverse();
+            let checkDate = new Date();
+            checkDate.setHours(0,0,0,0); // Normalize to start of day
+
+            // Check for today
+            if (uniqueDays.includes(formatDate(checkDate))) {
+                streak++;
+                checkDate.setDate(checkDate.getDate() - 1);
+            } else { // Check for yesterday if today has no entry
+                checkDate.setDate(checkDate.getDate() - 1);
+                if (uniqueDays.includes(formatDate(checkDate))) {
+                    streak++;
+                } else {
+                    // No entry today or yesterday, streak is 0
+                    checkDate = null; // Break loop implicitly
+                }
+            }
+
+            if (checkDate) {
+                while (true) {
+                    const prevDayStr = formatDate(checkDate);
+                    if (uniqueDays.includes(prevDayStr)) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-month').innerText = thisMonthCount;
+            document.getElementById('stat-streak').innerText = streak;
+            document.getElementById('stat-category').innerText = topCat;
+        }
+
+        // --- Modals ---
+        function openClearDataModal() {
+            document.getElementById('clear-modal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function confirmClear() {
+            localStorage.clear();
+            appData = { entries: [], settings: { theme: 'dark' } };
+            saveStorage();
+            closeModal('clear-modal');
+            location.reload();
+        }
+
+        // Function to open and populate entry detail modal
+        function openEntryDetail(id) {
+            const entry = appData.entries.find(e => e.id === id);
+            if (!entry) return;
+
+            document.getElementById('detail-modal-title').innerText = entry.title;
+            document.getElementById('detail-modal-category').innerText = `Category: ${entry.category}`;
+            document.getElementById('detail-modal-date-time').innerText = `Date: ${entry.date} at ${entry.timestamp}`;
+            document.getElementById('detail-modal-note').innerText = entry.note || 'No additional reflections.';
+
+            document.getElementById('detail-modal').style.display = 'flex';
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `mistakes_backup_${formatDate(new Date())}.json`);
+            dlAnchorElem.click();
+        }
+
+        // Listeners for list filtering
+        document.getElementById('search-input').oninput = renderMistakes;
+        document.getElementById('filter-category').onchange = renderMistakes;
+
+        // Start
+        window.addEventListener('load', init);
+
+    </script>
+
+    <!-- PWA Logic -->
+    <script>
+    (function(){
+      var m={name:"Mistake Tracker – Daily Reflection",short_name:"Mistakes",start_url:".",display:"standalone",theme_color:"#0a0b0f",background_color:"#0a0b0f",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%2300c6ff'/><stop offset='100%25' stop-color='%230072ff'/></linearGradient></defs><rect fill='url(%23g)' width='100' height='100' rx='22'/><text x='50' y='68' text-anchor='middle' fill='white' font-size='48' font-family='system-ui,sans-serif' font-weight='700' filter='drop-shadow(0 2px 4px rgba(0,0,0,0.3))'>M</text></svg>",sizes:"512x512",type:"image/svg+xml"}]};
+      var b=new Blob([JSON.stringify(m)],{type:"application/json"});
+      var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL(b);document.head.appendChild(l);
+      if("serviceWorker"in navigator){var sw="self.addEventListener('install',function(e){e.waitUntil(caches.open('v1').then(function(c){return c.addAll(['/'])}));self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request).catch(function(){return caches.match('/')})}))})";var sb=new Blob([sw],{type:"application/javascript"});navigator.serviceWorker.register(URL.createObjectURL(sb)).catch(function(){});}
+    })();
+    </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js');});}</script>
+</body>
+</html>
